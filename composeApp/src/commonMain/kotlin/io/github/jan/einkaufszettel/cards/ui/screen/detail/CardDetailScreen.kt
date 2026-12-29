@@ -18,11 +18,11 @@ import io.github.jan.einkaufszettel.cards.data.remote.CardsApi
 import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModelWT
 import io.github.jan.einkaufszettel.root.ui.component.LoadingCircle
-import io.github.jan.supabase.storage.authenticatedStorageItem
+import io.supabase.storage.authenticatedStorageItem
 import org.koin.core.parameter.parametersOf
 
 class CardDetailScreen(
-    private val id: Long
+    val id: Long
 ): Screen {
 
     @Composable

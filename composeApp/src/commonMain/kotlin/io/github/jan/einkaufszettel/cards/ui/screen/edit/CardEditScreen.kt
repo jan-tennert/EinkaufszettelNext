@@ -35,8 +35,8 @@ import io.github.jan.einkaufszettel.getScreenModelWT
 import io.github.jan.einkaufszettel.root.ui.component.LoadingCircle
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
 import io.github.jan.einkaufszettel.shops.ui.components.UserProfileList
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 import org.koin.core.parameter.parametersOf
 
 class CardEditScreen(
@@ -70,7 +70,7 @@ class CardEditScreen(
                     CircularProgressIndicator()
                 } else {
                     FloatingActionButton(
-                        onClick = { screenModel.updateCard(description, authorizedUsers) },
+                        onClick = { screenModel.updateCard(description, authorizedUsers.toList()) },
                     ) {
                         Icon(Icons.Filled.Done, null)
                     }
@@ -106,7 +106,7 @@ class CardEditScreen(
                 CardEditDialog {
                     screenModel.resetState()
                     if (CurrentPlatformTarget == PlatformTarget.ANDROID) {
-                        navigator.push(CardsScreen)
+                        navigator.pop()
                     } else {
                         navigator.replace(BlankScreen)
                     }

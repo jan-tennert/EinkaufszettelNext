@@ -76,7 +76,7 @@ data class ShopDetailStateScreen(val id: Long): AppStateScreen<ShopDetailScreenM
                     items(products, { it.id }) {
                         ProductCard(
                             product = it,
-                            modifier = Modifier.fillMaxWidth().padding(8.dp).animateItemPlacement(),
+                            modifier = Modifier.fillMaxWidth().padding(8.dp).animateItem(),
                             onDoneChange = { done -> screenModel.changeDoneStatus(it.id, done) },
                             onDelete = { screenModel.deleteProduct(it.id) },
                             onEdit = { content -> screenModel.editContent(it.id, content) }

@@ -7,7 +7,7 @@ import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
 import io.github.jan.einkaufszettel.shops.data.local.ShopDataSource
 import io.github.jan.einkaufszettel.shops.data.remote.ShopApi
-import io.github.jan.supabase.exceptions.RestException
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,14 +33,20 @@ class ShopEditScreenModel(
     ) {
         screenModelScope.launch {
             mutableState.value = AppState.Loading
+            val oldShop = shop.value
             runCatching {
                 shopApi.editShop(
                     id = shopId,
                     newName = name,
-                    authorizedUsers = authorizedUsers
+                    authorizedUsers = authorizedUsers.toList()
                 )
             }.onSuccess {
-                shopDataSource.insertShop(it)
+                shopDataSource.insertShop(
+                    it.copy(
+                        collapsed = oldShop?.collapsed ?: false,
+                        pinned = oldShop?.pinned ?: false
+                    )
+                )
                 mutableState.value = State.Success
             }.onFailure {
                 when(it) {

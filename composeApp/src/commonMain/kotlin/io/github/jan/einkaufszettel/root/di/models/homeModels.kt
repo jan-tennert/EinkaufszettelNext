@@ -5,10 +5,10 @@ import io.github.jan.einkaufszettel.home.ui.HomeScreenModel
 import org.koin.dsl.module
 
 val homeModels = module {
-    single {
-        AppScreenModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+    factory {
+        AppScreenModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
-    single {
-        HomeScreenModel(get(), get(), get(), get())
+    factory {
+        HomeScreenModel(get(), get(), get(), get(), get(), get())
     }
 }

@@ -7,8 +7,8 @@ import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
 import io.github.jan.einkaufszettel.recipes.ui.steps.RecipeModifyScreenModel
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageData
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageReader
-import io.github.jan.supabase.exceptions.RestException
-import io.github.jan.supabase.auth.Auth
+import io.supabase.exceptions.RestException
+import io.supabase.auth.Auth
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 

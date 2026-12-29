@@ -4,8 +4,8 @@ import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
-import io.github.jan.supabase.exceptions.HttpRequestException
-import io.github.jan.supabase.exceptions.RestException
+import io.supabase.exceptions.HttpRequestException
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.launch
 
 class AuthenticatedScreenModel(
@@ -30,8 +30,8 @@ class AuthenticatedScreenModel(
                 profileApi.retrieveOwnProfile()
             }.onSuccess {
                 if (it != null) {
-                    mutableState.value = State.UserFound
                     profileDataSource.insertProfile(it)
+                    mutableState.value = State.UserFound
                 } else {
                     mutableState.value = State.UserNotFound
                 }
@@ -52,7 +52,11 @@ class AuthenticatedScreenModel(
             runCatching {
                 profileDataSource.retrieveOwnProfile()
             }.onSuccess {
-                mutableState.value = State.UserFound
+                if (it != null) {
+                    mutableState.value = State.UserFound
+                } else {
+                    checkUserInApi()
+                }
             }.onFailure {
                 it.printStackTrace()
                 checkUserInApi()

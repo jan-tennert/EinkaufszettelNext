@@ -36,9 +36,9 @@ import io.github.jan.einkaufszettel.app.ui.AppState
 import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModel
 import io.github.jan.einkaufszettel.root.ui.component.LoadingCircle
-import io.github.jan.supabase.annotations.SupabaseExperimental
-import io.github.jan.supabase.compose.auth.ui.annotations.AuthUiExperimental
-import io.github.jan.supabase.compose.auth.ui.password.OutlinedPasswordField
+import io.supabase.annotations.SupabaseExperimental
+import io.supabase.compose.auth.ui.annotations.AuthUiExperimental
+import io.supabase.compose.auth.ui.password.OutlinedPasswordField
 
 data object SettingsTab: Tab {
 

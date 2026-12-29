@@ -8,16 +8,17 @@ import app.cash.sqldelight.coroutines.mapToList
 import einkaufszettel.ProfileTable
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileDto
 import io.github.jan.einkaufszettel.root.data.local.db.DatabaseProvider
-import io.github.jan.supabase.auth.Auth
+import io.supabase.auth.Auth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 interface ProfileDataSource {
 
     fun getProfiles(): Flow<List<ProfileDto>>
 
-    fun getOwnProfile(): Flow<ProfileDto>
+    fun getOwnProfile(): Flow<ProfileDto?>
 
     suspend fun retrieveAllProfiles(): List<ProfileDto>
 
@@ -59,8 +60,9 @@ internal class ProfileDataSourceImpl(
 
     override suspend fun retrieveProfile(uid: String): ProfileDto? = queries.getProfileById(uid).awaitAsOneOrNull()?.toProfile()
 
-    override fun getOwnProfile(): Flow<ProfileDto> {
-        return auth.currentUserOrNull()?.id!!.let { id -> queries.getProfileById(id).asFlow().map { it.awaitAsOne().toProfile() } }
+    override fun getOwnProfile(): Flow<ProfileDto?> {
+        val id = auth.currentUserOrNull()?.id ?: return flowOf(null)
+        return queries.getProfileById(id).asFlow().map { it.awaitAsOneOrNull()?.toProfile() }
     }
 
     override suspend fun retrieveOwnProfile(): ProfileDto? = auth.currentUserOrNull()?.id?.let { retrieveProfile(it) }

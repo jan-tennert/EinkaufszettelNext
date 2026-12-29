@@ -8,8 +8,8 @@ import io.github.jan.einkaufszettel.recipes.data.local.RecipeDataSource
 import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageData
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageReader
-import io.github.jan.supabase.auth.Auth
-import io.github.vinceglb.filekit.core.PlatformFile
+import io.supabase.auth.Auth
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -52,6 +52,7 @@ open class RecipeModifyScreenModel(
 
     fun resetContent() {
         _name.value = ""
+        _imageData.value = null
         ingredients.clear()
         instructionState.clear()
         _showIngredientsDialog.value = false

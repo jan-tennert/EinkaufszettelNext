@@ -16,12 +16,14 @@ val shopModels = module {
             shopId = parameters.get(),
             productApi = get(),
             productDataSource = get(),
+            pendingProductActionDataSource = get(),
+            productSyncManager = get(),
             auth = get(),
             shopDataSource = get()
         )
     }
     factory {
-        ShopProductScreenModel(get(), get(), get())
+        ShopProductScreenModel(get(), get(), get(), get(), get())
     }
     factory {
         ShopCreateScreenModel(get(), get(), get(), get(), get(), get())

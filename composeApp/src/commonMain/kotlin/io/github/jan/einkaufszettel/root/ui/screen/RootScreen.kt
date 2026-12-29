@@ -8,8 +8,8 @@ import cafe.adriel.voyager.navigator.Navigator
 import io.github.jan.einkaufszettel.app.ui.AppScreen
 import io.github.jan.einkaufszettel.auth.ui.LoginScreen
 import io.github.jan.einkaufszettel.root.ui.screen.authenticated.AuthenticatedScreen
-import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.SessionStatus
+import io.supabase.auth.Auth
+import io.supabase.auth.status.SessionStatus
 import org.koin.compose.koinInject
 
 object RootScreen: Screen {
@@ -27,13 +27,13 @@ object RootScreen: Screen {
                                     navigator.replace(AuthenticatedScreen)
                                 }
                             }
-                            SessionStatus.NetworkError -> {
+                            is SessionStatus.RefreshFailure -> {
                                 if (navigator.lastItem is LoadingScreen) {
                                     navigator.replace(AppScreen)
                                 }
                             }
                             is SessionStatus.NotAuthenticated -> navigator.replace(LoginScreen)
-                            SessionStatus.LoadingFromStorage -> {
+                            SessionStatus.Initializing -> {
                                 if(navigator.lastItem !is AuthenticatedScreen) {
                                     navigator.replace(LoadingScreen)
                                 }

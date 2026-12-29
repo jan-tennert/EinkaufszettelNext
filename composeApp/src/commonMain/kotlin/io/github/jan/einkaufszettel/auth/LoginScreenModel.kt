@@ -4,8 +4,8 @@ import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.jan.einkaufszettel.Res
 import io.github.jan.einkaufszettel.auth.data.remote.AuthenticationApi
-import io.github.jan.supabase.exceptions.HttpRequestException
-import io.github.jan.supabase.exceptions.RestException
+import io.supabase.exceptions.HttpRequestException
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.launch
 
 class LoginScreenModel(

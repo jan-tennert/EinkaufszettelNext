@@ -7,9 +7,11 @@ import io.github.jan.einkaufszettel.auth.data.remote.AuthenticationApi
 import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
 import io.github.jan.einkaufszettel.recipes.data.local.RecipeDataSource
+import io.github.jan.einkaufszettel.shops.data.local.PendingProductActionDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ProductDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ShopDataSource
-import io.github.jan.supabase.auth.Auth
+import io.supabase.auth.Auth
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,7 +23,8 @@ class SettingsScreenModel(
     private val shopDataSource: ShopDataSource,
     private val profileDataSource: ProfileDataSource,
     private val profileApi: ProfileApi,
-    private val auth: Auth
+    private val auth: Auth,
+    private val pendingProductActionDataSource: PendingProductActionDataSource
 ): AppStateModel() {
 
     sealed interface State: AppState {
@@ -36,10 +39,16 @@ class SettingsScreenModel(
             runCatching {
                 recipeDataSource.clearRecipes()
                 productDataSource.clearProducts()
+                pendingProductActionDataSource.clear()
                 shopDataSource.clear()
+                profileDataSource.clear()
                 authenticationApi.logout()
             }.onFailure {
                 it.printStackTrace()
+                when (it) {
+                    is RestException -> mutableState.value = AppState.Error(it.message ?: "")
+                    else -> mutableState.value = AppState.NetworkError
+                }
             }.onSuccess {
                 //add state here
             }
@@ -55,6 +64,10 @@ class SettingsScreenModel(
                 }
             }.onFailure {
                 it.printStackTrace()
+                when (it) {
+                    is RestException -> mutableState.value = AppState.Error(it.message ?: "")
+                    else -> mutableState.value = AppState.NetworkError
+                }
             }.onSuccess {
                 mutableState.value = State.PasswordChanged
             }
@@ -67,6 +80,10 @@ class SettingsScreenModel(
                 profileApi.updateOwnProfile(name)
             }.onFailure {
                 it.printStackTrace()
+                when (it) {
+                    is RestException -> mutableState.value = AppState.Error(it.message ?: "")
+                    else -> mutableState.value = AppState.NetworkError
+                }
             }.onSuccess {
                 mutableState.value = State.ProfileUpdated(name)
                 profileDataSource.insertProfile(it)

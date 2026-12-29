@@ -6,4 +6,4 @@ import net.engawapg.lib.zoomable.rememberZoomState
 import net.engawapg.lib.zoomable.zoomable
 
 @Composable
-actual fun Modifier.zoomable(): Modifier = this then zoomable(rememberZoomState())
+actual fun Modifier.zoomable(): Modifier = this.zoomable(rememberZoomState())

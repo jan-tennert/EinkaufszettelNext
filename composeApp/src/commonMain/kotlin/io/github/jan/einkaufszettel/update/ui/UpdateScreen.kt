@@ -38,7 +38,9 @@ fun CheckForUpdates() {
             LaunchedEffect(Unit) {
                 updateScreenModel.installLatestVersion()
             }
-            UpdateDownloadSuccessDialog()
+            UpdateDownloadSuccessDialog(
+                onDismiss = { updateScreenModel.resetState() }
+            )
         }
     }
 }

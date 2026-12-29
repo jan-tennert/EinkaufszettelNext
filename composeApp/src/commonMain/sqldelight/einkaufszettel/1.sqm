@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS pendingProductActionTable (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    productId INTEGER NOT NULL,
+    shopId INTEGER NOT NULL,
+    actionType TEXT NOT NULL,
+    content TEXT,
+    doneById TEXT,
+    doneSince INTEGER,
+    creatorId TEXT,
+    createdAt INTEGER NOT NULL
+);

@@ -23,10 +23,9 @@ import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
 import io.github.jan.einkaufszettel.recipes.ui.create.RecipeCreateScreenModel
 import io.github.jan.einkaufszettel.recipes.ui.edit.RecipeEditScreenModel
 import io.github.jan.einkaufszettel.root.ui.component.LocalImage
-import io.github.jan.supabase.storage.publicStorageItem
-import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
-import io.github.vinceglb.filekit.core.PickerMode
-import io.github.vinceglb.filekit.core.PickerType
+import io.supabase.storage.publicStorageItem
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import org.koin.core.parameter.parametersOf
 
 class RecipeModifyS2Screen(
@@ -47,7 +46,7 @@ class RecipeModifyS2Screen(
             navigator.parent!!.getNavigatorScreenModel<RecipeCreateScreenModel>()
         }
         val imageData by model.imageData.collectAsStateWithLifecycle()
-        val launcher = rememberFilePickerLauncher(mode = PickerMode.Single, type = PickerType.Image) {
+        val launcher = rememberFilePickerLauncher(type = FileKitType.Image) {
             it?.let { file -> model.importNativeFile(file) }
         }
         Box(

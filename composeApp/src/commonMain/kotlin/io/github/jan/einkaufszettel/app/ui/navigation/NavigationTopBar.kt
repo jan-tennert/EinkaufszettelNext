@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,32 +27,42 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import io.github.jan.einkaufszettel.app.ui.Tabs
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.github.jan.einkaufszettel.shops.data.sync.ProductSyncManager
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppNavigationTopBar() {
     val tabNavigator = LocalTabNavigator.current
+    val productSyncManager = koinInject<ProductSyncManager>()
+    val pendingCount by productSyncManager.pendingCount.collectAsState(0L)
     if(CurrentPlatformTarget == PlatformTarget.JS) {
-        AppNavigationTabBar()
+        AppNavigationTabBar(pendingCount = pendingCount)
     } else {
         AppTopBar(
-            title = tabNavigator.current.options.title
+            title = tabNavigator.current.options.title,
+            pendingCount = pendingCount
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppTopBar(title: String) {
+private fun AppTopBar(title: String, pendingCount: Long) {
     CenterAlignedTopAppBar(
-        title = { Text(title) }
+        title = { Text(title) },
+        actions = {
+            if (pendingCount > 0) {
+                PendingSyncIndicator(pendingCount)
+            }
+        }
     )
 }
 
 @Composable
-private fun AppNavigationTabBar() {
+private fun AppNavigationTabBar(pendingCount: Long) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -58,8 +72,31 @@ private fun AppNavigationTabBar() {
             Tabs.ALL.forEach {
                 TabBarItem(it)
             }
+            if (pendingCount > 0) {
+                PendingSyncIndicator(pendingCount)
+            }
         }
         Divider(Modifier.fillMaxWidth().padding(vertical = 4.dp))
+    }
+}
+
+@Composable
+private fun PendingSyncIndicator(pendingCount: Long) {
+    Row(
+        modifier = Modifier.padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Filled.CloudOff,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = pendingCount.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary
+        )
     }
 }
 

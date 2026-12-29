@@ -1,9 +1,9 @@
 package io.github.jan.einkaufszettel.auth.data.remote
 
-import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.OtpType
-import io.github.jan.supabase.auth.providers.builtin.Email
-import io.github.jan.supabase.auth.user.UserInfo
+import io.supabase.auth.Auth
+import io.supabase.auth.OtpType
+import io.supabase.auth.providers.builtin.Email
+import io.supabase.auth.user.UserInfo
 
 interface AuthenticationApi {
 
@@ -52,7 +52,7 @@ internal class AuthenticationApiImpl(
     }
 
     override suspend fun signInWithOtp(email: String, otp: String) {
-        auth.verifyEmailOtp(OtpType.Email.EMAIL, email, otp)
+        auth.verifyEmailOtp(OtpType.Email.RECOVERY, email, otp)
     }
 
 }

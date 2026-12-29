@@ -16,7 +16,7 @@ interface ShopDataSource {
 
     fun getAllShops(): Flow<List<ShopDto>>
 
-    fun getShopById(id: Long): Flow<ShopDto>
+    fun getShopById(id: Long): Flow<ShopDto?>
 
     suspend fun retrieveAllShops(): List<ShopDto>
 
@@ -93,8 +93,8 @@ internal class ShopDataSourceImpl(
         queries.changePinned(if (pinned) 1L else 0L, id)
     }
 
-    override fun getShopById(id: Long): Flow<ShopDto> = getAllShops().map { shops ->
-        shops.find { it.id == id }!!
+    override fun getShopById(id: Long): Flow<ShopDto?> = getAllShops().map { shops ->
+        shops.find { it.id == id }
     }
 
 }

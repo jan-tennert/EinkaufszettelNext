@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.navigator.Navigator
@@ -25,9 +25,9 @@ import io.github.jan.einkaufszettel.root.ui.component.LoadingCircle
 import io.github.jan.einkaufszettel.root.ui.screen.RootScreen
 import io.github.jan.einkaufszettel.root.ui.theme.AppTheme
 import io.github.jan.einkaufszettel.update.ui.CheckForUpdates
-import io.github.jan.supabase.annotations.SupabaseExperimental
-import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.coil.Coil3Integration
+import io.supabase.annotations.SupabaseExperimental
+import io.supabase.auth.Auth
+import io.supabase.coil.Coil3Integration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -43,17 +43,23 @@ internal fun App() = AppTheme {
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         color = MaterialTheme.colorScheme.background
     ) {
-        var dbInitialized by rememberSaveable { mutableStateOf(false) }
         val databaseProvider = koinInject<DatabaseProvider>()
+        var dbInitialized by remember { mutableStateOf(databaseProvider.isInitialized) }
         val auth = koinInject<Auth>()
 
         LaunchedEffect(Unit) {
-            launch(Dispatchers.Default) {
-                databaseProvider.initDatabase()
-                dbInitialized = true
+            if (!dbInitialized) {
+                launch(Dispatchers.Default) {
+                    databaseProvider.initDatabase()
+                    dbInitialized = true
+                }
             }
             launch(Dispatchers.Default) {
-                auth.checkForCode()
+                runCatching {
+                    auth.checkForCode()
+                }.onFailure {
+                    it.printStackTrace()
+                }
             }
         }
 

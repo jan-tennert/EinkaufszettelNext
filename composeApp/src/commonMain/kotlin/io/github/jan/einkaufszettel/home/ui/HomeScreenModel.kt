@@ -2,12 +2,14 @@ package io.github.jan.einkaufszettel.home.ui
 
 import cafe.adriel.voyager.core.model.screenModelScope
 import einkaufszettel.GetAllProducts
+import io.github.jan.einkaufszettel.shops.data.local.PendingProductActionDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ProductDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ShopDataSource
 import io.github.jan.einkaufszettel.shops.data.remote.ProductApi
 import io.github.jan.einkaufszettel.shops.data.remote.ShopDto
+import io.github.jan.einkaufszettel.shops.data.sync.ProductSyncManager
 import io.github.jan.einkaufszettel.shops.ui.screen.ShopProductScreenModel
-import io.github.jan.supabase.auth.Auth
+import io.supabase.auth.Auth
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,8 +22,10 @@ class HomeScreenModel(
     productDataSource: ProductDataSource,
     private val shopDataSource: ShopDataSource,
     productApi: ProductApi,
-    auth: Auth
-): ShopProductScreenModel(auth, productApi, productDataSource) {
+    auth: Auth,
+    pendingProductActionDataSource: PendingProductActionDataSource,
+    productSyncManager: ProductSyncManager
+): ShopProductScreenModel(auth, productApi, productDataSource, pendingProductActionDataSource, productSyncManager) {
 
     val shopAndProductFlow: StateFlow<List<ShopAndProduct>> = productDataSource.getAllProducts().combine(shopDataSource.getAllShops()) { products, shops ->
         products

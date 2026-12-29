@@ -1,0 +1,57 @@
+import kotlin.time.Instant;
+
+CREATE TABLE IF NOT EXISTS pendingProductActionTable (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    productId INTEGER NOT NULL,
+    shopId INTEGER NOT NULL,
+    actionType TEXT NOT NULL,
+    content TEXT,
+    doneById TEXT,
+    doneSince INTEGER AS Instant,
+    creatorId TEXT,
+    createdAt INTEGER AS Instant NOT NULL
+);
+
+getAllPendingActions:
+SELECT *
+FROM pendingProductActionTable
+ORDER BY id ASC;
+
+getPendingCount:
+SELECT COUNT(*)
+FROM pendingProductActionTable;
+
+getPendingCreateForProduct:
+SELECT *
+FROM pendingProductActionTable
+WHERE productId = :productId AND actionType = 'CREATE'
+LIMIT 1;
+
+insertPendingAction:
+INSERT INTO pendingProductActionTable (productId, shopId, actionType, content, doneById, doneSince, creatorId, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePendingCreateContent:
+UPDATE pendingProductActionTable
+SET content = :content
+WHERE id = :id;
+
+updatePendingCreateDoneStatus:
+UPDATE pendingProductActionTable
+SET doneById = :doneById, doneSince = :doneSince
+WHERE id = :id;
+
+deletePendingActionById:
+DELETE FROM pendingProductActionTable
+WHERE id = :id;
+
+deletePendingActionsForProduct:
+DELETE FROM pendingProductActionTable
+WHERE productId = :productId;
+
+deletePendingActionsForProductAndType:
+DELETE FROM pendingProductActionTable
+WHERE productId = :productId AND actionType = :actionType;
+
+clearPendingActions:
+DELETE FROM pendingProductActionTable;

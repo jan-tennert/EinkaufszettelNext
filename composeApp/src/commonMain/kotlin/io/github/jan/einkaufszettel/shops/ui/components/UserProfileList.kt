@@ -141,11 +141,6 @@ private fun UserProfileListItem(
                     checked = selected,
                     onCheckedChange = onSelectChange
                 )
-            },
-            trailingContent = {
-                IconButton({}) {
-                    Icon(Icons.Filled.Delete, null)
-                }
             }
         )
     }

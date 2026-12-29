@@ -6,7 +6,7 @@ import io.github.jan.einkaufszettel.app.ui.AppState
 import io.github.jan.einkaufszettel.app.ui.AppStateModel
 import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
-import io.github.jan.supabase.exceptions.RestException
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.launch
 
 open class UserImportScreenModel(private val profileApi: ProfileApi, private val profileDataSource: ProfileDataSource): AppStateModel() {

@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuBoxScope
 import androidx.compose.material3.Icon
@@ -45,12 +47,12 @@ fun LazyListScope.IngredientDetailContent(
             Text(Res.string.ingredients, style = MaterialTheme.typography.headlineSmall)
         }
     }
-    items(ingredients, { it }) { ingredient ->
+    itemsIndexed(ingredients, key = { index, ingredient -> "${index}_$ingredient" }) { _, ingredient ->
         IngredientContent(
             ingredient = ingredient,
             onAdd = onAdd,
             shops = shops,
-            modifier = Modifier.animateItemPlacement()
+            modifier = Modifier.animateItem()
         )
     }
 }
@@ -63,13 +65,13 @@ fun IngredientContent(
     onAdd: (shop: Long, content: String) -> Unit,
     shops: List<ShopDto>
 ) {
-    var expandShops by rememberSaveable(key = ingredient) { mutableStateOf(false) }
+    var expandShops by rememberSaveable { mutableStateOf(false) }
     ExposedDropdownMenuBox(
         expanded = expandShops,
         onExpandedChange = {  },
         content = {
             ElevatedCard(
-                modifier = Modifier.fillMaxWidth().padding(8.dp).menuAnchor().then(modifier)
+                modifier = Modifier.fillMaxWidth().padding(8.dp).menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).then(modifier)
             ) {
                 ListItem(
                     headlineContent = { Text(ingredient) },

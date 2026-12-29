@@ -7,9 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import einkaufszettel.GetAllRecipes
 import io.github.jan.einkaufszettel.app.ui.AppStateErrorHandler
+import io.github.jan.einkaufszettel.calculateAppWindowSizeClass
 import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModel
 import io.github.jan.einkaufszettel.getScreenModelWT
@@ -40,7 +39,6 @@ class RecipeDetailScreen(
     private val recipeId: Long
 ): Screen {
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     @Composable
     override fun Content() {
         val screenModel = getScreenModelWT<RecipeDetailScreenModel>(tag = recipeId.toString(), parameters = { parametersOf(recipeId) })
@@ -55,7 +53,7 @@ class RecipeDetailScreen(
         }
 
         var ingredientDialog by remember { mutableStateOf<Ingredient?>(null) }
-        val windowSizeClass = calculateWindowSizeClass()
+        val windowSizeClass = calculateAppWindowSizeClass()
         when(windowSizeClass.widthSizeClass) {
             WindowWidthSizeClass.Medium, WindowWidthSizeClass.Compact -> {
                 CompactContent(

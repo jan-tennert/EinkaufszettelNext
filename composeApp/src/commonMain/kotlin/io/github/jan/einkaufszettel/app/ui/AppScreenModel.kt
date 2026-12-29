@@ -10,11 +10,13 @@ import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileDto
 import io.github.jan.einkaufszettel.recipes.data.local.RecipeDataSource
 import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
+import io.github.jan.einkaufszettel.shops.data.local.PendingProductActionDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ProductDataSource
 import io.github.jan.einkaufszettel.shops.data.local.ShopDataSource
 import io.github.jan.einkaufszettel.shops.data.remote.ProductApi
 import io.github.jan.einkaufszettel.shops.data.remote.ShopApi
-import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.einkaufszettel.shops.data.sync.ProductSyncManager
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -28,7 +30,9 @@ class AppScreenModel(
     private val profileApi: ProfileApi,
     private val shopApi: ShopApi,
     private val cardApi: CardsApi,
-    private val cardDataSource: CardsDataSource
+    private val cardDataSource: CardsDataSource,
+    private val pendingProductActionDataSource: PendingProductActionDataSource,
+    private val productSyncManager: ProductSyncManager
 ): StateScreenModel<AppScreenModel.State>(State.Idle) {
 
     sealed interface State {
@@ -51,40 +55,45 @@ class AppScreenModel(
     fun refresh(silent: Boolean, type: RefreshType = RefreshType.ALL, endRefresh: () -> Unit = {}) {
         screenModelScope.launch {
             mutableState.value = State.Loading
-            withContext(PlatformNetworkContext) {
-                runCatching {
-                    val oldProfiles = profileDataSource.retrieveAllProfiles()
-                    val profilesToFetch = mutableListOf<String>()
-                    if(type in listOf(RefreshType.PRODUCTS, RefreshType.ALL))
-                        refreshProducts(oldProfiles).also { profilesToFetch.addAll(it) }
-                    if(type in listOf(RefreshType.SHOPS, RefreshType.ALL))
-                        refreshShops(oldProfiles).also { profilesToFetch.addAll(it) }
-                    if(type in listOf(RefreshType.RECIPES, RefreshType.ALL))
-                        refreshRecipes()
-                    if(type in listOf(RefreshType.CARDS, RefreshType.ALL))
-                        refreshCards()
-                    if(profilesToFetch.isNotEmpty()) {
-                        fetchUserProfiles(profilesToFetch)
-                    }
-                }.onFailure {
-                    it.printStackTrace()
-                    if (!silent) {
-                        when(it) {
-                            is RestException -> mutableState.value = State.Error(it.message ?: "")
-                            else -> mutableState.value = State.NetworkError
+            try {
+                withContext(PlatformNetworkContext) {
+                    runCatching {
+                        val oldProfiles = profileDataSource.retrieveAllProfiles()
+                        val profilesToFetch = mutableListOf<String>()
+                        if(type in listOf(RefreshType.PRODUCTS, RefreshType.ALL))
+                            refreshProducts(oldProfiles).also { profilesToFetch.addAll(it) }
+                        if(type in listOf(RefreshType.SHOPS, RefreshType.ALL))
+                            refreshShops(oldProfiles).also { profilesToFetch.addAll(it) }
+                        if(type in listOf(RefreshType.RECIPES, RefreshType.ALL))
+                            refreshRecipes()
+                        if(type in listOf(RefreshType.CARDS, RefreshType.ALL))
+                            refreshCards()
+                        if(profilesToFetch.isNotEmpty()) {
+                            fetchUserProfiles(profilesToFetch)
                         }
-                    } else {
+                    }.onFailure {
+                        it.printStackTrace()
+                        if (!silent) {
+                            when(it) {
+                                is RestException -> mutableState.value = State.Error(it.message ?: "")
+                                else -> mutableState.value = State.NetworkError
+                            }
+                        } else {
+                            mutableState.value = State.Idle
+                        }
+                    }.onSuccess {
                         mutableState.value = State.Idle
                     }
-                }.onSuccess {
-                    mutableState.value = State.Idle
                 }
+            } finally {
                 endRefresh()
             }
         }
     }
 
     private suspend fun refreshProducts(oldProfiles: List<ProfileDto>): List<String> {
+        productSyncManager.syncPendingActions()
+        val pendingProductIds = pendingProductActionDataSource.retrieveAll().map { it.productId }.toSet()
         val oldProducts = productDataSource.retrieveAllProducts()
         val newProducts = productApi.retrieveProducts()
         val profilesToFetch = newProducts.map { listOf(it.userId, it.doneBy) }.flatten().filterNotNull().filter { profileId ->
@@ -92,13 +101,13 @@ class AppScreenModel(
                 profile.id == profileId
             }
         }
-        val productsToDelete = oldProducts.filter { oldShop ->
-            newProducts.none { newShop ->
-                newShop.id == oldShop.id
+        val productsToDelete = oldProducts.filter { oldProduct ->
+            oldProduct.id !in pendingProductIds && newProducts.none { newProduct ->
+                newProduct.id == oldProduct.id
             }
         }
         productDataSource.deleteAll(productsToDelete.map { it.id })
-        productDataSource.insertAll(newProducts)
+        productDataSource.insertAll(newProducts.filter { it.id !in pendingProductIds })
         return profilesToFetch
     }
 

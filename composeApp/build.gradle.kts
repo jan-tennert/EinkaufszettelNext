@@ -23,8 +23,8 @@ if(localPropertiesFile.exists()) {
 
 val keystoreFile = File("/home/runner/work/EinkaufszettelNext/EinkaufszettelNext/app/keystore/android_keystore.keystore")
 val isCI = keystoreFile.exists()
-val appVersionName = project.properties["app.versionName"] as String
-val appVersionCode = (project.properties["app.versionCode"] as String).toInt()
+val appVersionName = project.findProperty("app.versionName") as String
+val appVersionCode = (project.findProperty("app.versionCode") as String).toInt()
 val supabaseUrl = "\"${localProperties["supabase.url"] ?: System.getenv("SUPABASE_URL")}\""
 val supabaseKey = "\"${localProperties["supabase.key"] ?: System.getenv("SUPABASE_KEY")}\""
 val googleClientId = "\"${localProperties["google.clientId"] ?: System.getenv("GOOGLE_CLIENT_ID")}\""
@@ -38,7 +38,7 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    js(IR) {
+    js {
         browser()
         binaries.executable()
     }
@@ -48,9 +48,9 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(libs.semver)
-            implementation(compose.runtime)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.material.icons.extended)
             implementation(libs.libres)
             implementation(libs.voyager.navigator)
            // implementation(libs.composeImageLoader)
@@ -61,7 +61,7 @@ kotlin {
             implementation(libs.bundles.voyager)
             implementation(libs.bundles.supabase)
             implementation(libs.sqlDelight.coroutines)
-         //   implementation(libs.windowsizeclass)
+            implementation(libs.windowsizeclass)
             implementation(libs.okio)
             implementation(libs.richeditor)
             //implementation(libs.filepicker)
@@ -87,9 +87,10 @@ kotlin {
 
         jsMain.dependencies {
             implementation(libs.sqlDelight.driver.js)
-            implementation(devNpm("copy-webpack-plugin", "11.0.0"))
-            implementation(npm("@cashapp/sqldelight-sqljs-worker", "2.0.0"))
-            implementation(npm("sql.js", "1.8.0"))
+            npmDev("copy-webpack-plugin", "11.0.0")
+            npmDev("terser-webpack-plugin", "5.3.11")
+            npm("@cashapp/sqldelight-sqljs-worker", "2.0.0")
+            npm("sql.js", "1.8.0")
             implementation(libs.ktor.client.js)
         }
 
@@ -98,11 +99,12 @@ kotlin {
 
 android {
     namespace = appNamespace
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
 
         applicationId = "io.github.jan.einkaufszettel.androidApp"
         versionCode = appVersionCode
@@ -159,7 +161,11 @@ afterEvaluate {
 libres {
     // https://github.com/Skeptick/libres#setup
 }
-tasks.getByPath("jsProcessResources").dependsOn("libresGenerateResources")
+tasks.matching {
+    (it.name.endsWith("Resources") || it.name.endsWith("SourceSetPaths") || it.name.startsWith("extractDeepLinks")) && !it.name.startsWith("libres")
+}.configureEach {
+    dependsOn("libresGenerateResources")
+}
 
 buildConfig {
     // BuildConfig configuration here.

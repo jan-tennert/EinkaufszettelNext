@@ -54,6 +54,7 @@ class RecipeEditScreen(
         }
         LaunchedEffect(Unit) {
             screenModel.setName(recipe!!.name)
+            screenModel.ingredients.clear()
             screenModel.ingredients.addAll(recipe!!.ingredients)
             recipe!!.steps?.let { screenModel.instructionState.setHtml(it) }
         }

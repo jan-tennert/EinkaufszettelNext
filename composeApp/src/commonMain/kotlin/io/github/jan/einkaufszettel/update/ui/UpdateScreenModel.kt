@@ -53,6 +53,7 @@ class UpdateScreenModel(
                 }
             }.onFailure {
                 it.printStackTrace()
+                mutableState.value = AppState.Idle
             }
         }
     }
@@ -63,6 +64,7 @@ class UpdateScreenModel(
                 updateManager.installLatestVersion()
             }.onFailure {
                 it.printStackTrace()
+                mutableState.value = AppState.Idle
             }
         }
     }

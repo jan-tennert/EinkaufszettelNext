@@ -1,7 +1,7 @@
 package io.github.jan.einkaufszettel.profile.data.remote
 
-import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.postgrest.Postgrest
+import io.supabase.auth.Auth
+import io.supabase.postgrest.Postgrest
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -48,7 +48,9 @@ internal class ProfileApiImpl(
     override suspend fun retrieveOwnProfile(): ProfileDto? = retrieveProfile(auth.currentUserOrNull()?.id ?: error("No user logged in"))
 
     override suspend fun createProfileForUser(uid: String, name: String): ProfileDto {
-        val result = profileTable.insert(ProfileDto(uid, name))
+        val result = profileTable.insert(ProfileDto(uid, name)) {
+            select()
+        }
         return result.decodeSingle()
     }
 

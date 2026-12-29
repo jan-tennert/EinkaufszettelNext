@@ -36,11 +36,10 @@ import io.github.jan.einkaufszettel.getScreenModel
 import io.github.jan.einkaufszettel.root.ui.component.LocalImage
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
 import io.github.jan.einkaufszettel.shops.ui.components.UserProfileList
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
-import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
-import io.github.vinceglb.filekit.core.PickerMode
-import io.github.vinceglb.filekit.core.PickerType
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 
 object CardsCreateScreen: AppStateScreen<CardsCreateScreenModel> {
 
@@ -55,7 +54,7 @@ object CardsCreateScreen: AppStateScreen<CardsCreateScreenModel> {
         val imageData by screenModel.imageData.collectAsStateWithLifecycle()
         val description by screenModel.description.collectAsStateWithLifecycle()
         val navigator = LocalNavigator.currentOrThrow
-        val launcher = rememberFilePickerLauncher(mode = PickerMode.Single, type = PickerType.Image) {
+        val launcher = rememberFilePickerLauncher(type = FileKitType.Image) {
             it?.let { file -> screenModel.importNativeFile(file) }
         }
         Scaffold(
@@ -119,7 +118,7 @@ object CardsCreateScreen: AppStateScreen<CardsCreateScreenModel> {
                     screenModel.resetContent()
                     screenModel.resetState()
                     if(CurrentPlatformTarget == PlatformTarget.ANDROID) {
-                        navigator.push(CardsScreen)
+                        navigator.pop()
                     } else {
                         navigator.replace(BlankScreen)
                     }

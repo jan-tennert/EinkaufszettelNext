@@ -10,10 +10,11 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.onDownload
 import io.ktor.client.request.get
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.flowOn
 import net.swiftzer.semver.SemVer
 import java.io.File
 
@@ -23,24 +24,29 @@ actual class UpdateManager(
 ) {
 
     actual suspend fun downloadLatestVersion(version: SemVer): Flow<UpdateDownloadEvent> {
-        return withContext(Dispatchers.IO) {
+        return callbackFlow {
             val file = File(context.filesDir, "update.apk")
-            if(file.exists()) {
+            if (file.exists()) {
                 file.delete()
             }
             file.createNewFile()
-            callbackFlow {
-                val response = httpClient.get(API_URL.format(version.toString())) {
-                    onDownload { bytesSentTotal, contentLength ->
-                        val float = bytesSentTotal.toFloat() / contentLength!!.toFloat()
-                        trySend(UpdateDownloadEvent.Progress(if(float.isNaN()) 0f else float))
+            val response = httpClient.get(API_URL.format(version.toString())) {
+                onDownload { bytesSentTotal, contentLength ->
+                    val progress = if (contentLength != null && contentLength > 0L) {
+                        (bytesSentTotal.toFloat() / contentLength.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
                     }
+                    trySend(UpdateDownloadEvent.Progress(progress))
                 }
-                file.writeBytes(response.body())
-                trySend(UpdateDownloadEvent.Finished)
-                close()
             }
-        }
+            if (!response.status.isSuccess()) {
+                error("Failed to download update: ${response.status}")
+            }
+            file.writeBytes(response.body())
+            trySend(UpdateDownloadEvent.Finished)
+            close()
+        }.flowOn(Dispatchers.IO)
     }
 
     actual suspend fun installLatestVersion(): Boolean {
@@ -57,15 +63,20 @@ actual class UpdateManager(
             .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         for (resolveInfo in resInfoList) {
             context.grantUriPermission(
-                context.applicationContext.packageName.toString() + ".provider",
+                resolveInfo.activityInfo.packageName,
                 downloadedApk,
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
         intent.flags =
-            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-        startActivity(context, intent, null)
-        return true
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        return runCatching {
+            startActivity(context, intent, null)
+            true
+        }.getOrElse {
+            it.printStackTrace()
+            false
+        }
     }
 
     companion object {

@@ -29,17 +29,17 @@ import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModel
 import io.github.jan.einkaufszettel.root.ui.dialog.ErrorDialog
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
-import io.github.jan.supabase.annotations.SupabaseExperimental
-import io.github.jan.supabase.compose.auth.ComposeAuth
-import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
-import io.github.jan.supabase.compose.auth.composable.NativeSignInState
-import io.github.jan.supabase.compose.auth.ui.AuthForm
-import io.github.jan.supabase.compose.auth.ui.LocalAuthState
-import io.github.jan.supabase.compose.auth.ui.ProviderIcon
-import io.github.jan.supabase.compose.auth.ui.annotations.AuthUiExperimental
-import io.github.jan.supabase.compose.auth.ui.email.OutlinedEmailField
-import io.github.jan.supabase.compose.auth.ui.password.OutlinedPasswordField
-import io.github.jan.supabase.auth.providers.Google
+import io.supabase.annotations.SupabaseExperimental
+import io.supabase.compose.auth.ComposeAuth
+import io.supabase.compose.auth.composable.NativeSignInResult
+import io.supabase.compose.auth.composable.NativeSignInState
+import io.supabase.compose.auth.ui.AuthForm
+import io.supabase.compose.auth.ui.LocalAuthState
+import io.supabase.compose.auth.ui.ProviderIcon
+import io.supabase.compose.auth.ui.annotations.AuthUiExperimental
+import io.supabase.compose.auth.ui.email.OutlinedEmailField
+import io.supabase.compose.auth.ui.password.OutlinedPasswordField
+import io.supabase.auth.providers.Google
 import org.koin.compose.koinInject
 
 object LoginScreen : Screen {
@@ -165,11 +165,7 @@ object LoginScreen : Screen {
             else -> {}
         }
 
-        if (nativeSignInResult != null && nativeSignInResult !in listOf(
-                NativeSignInResult.Success,
-                NativeSignInResult.ClosedByUser
-            )
-        ) {
+        if (nativeSignInResult != null && nativeSignInResult !is NativeSignInResult.Success && nativeSignInResult !is NativeSignInResult.ClosedByUser) {
             val message = when (nativeSignInResult) {
                 is NativeSignInResult.Error -> Res.string.unknown_error.format((nativeSignInResult as NativeSignInResult.Error).message)
                 is NativeSignInResult.NetworkError -> Res.string.network_error

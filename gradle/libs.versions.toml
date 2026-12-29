@@ -1,32 +1,38 @@
 [versions]
 
-kotlin = "2.2.20"
-agp = "8.10.1"
-compose = "1.9.0"
-androidx-appcompat = "1.7.1"
-androidx-activityCompose = "1.11.0"
-compose-uitooling = "1.9.2"
+kotlin = "2.5.0"
+agp = "9.5.3"
+compose = "1.13.0"
+compose-material-icons = "1.7.3"
+androidx-appcompat = "1.8.0"
+androidx-activityCompose = "1.13.1"
+compose-uitooling = "1.13.1"
 libres = "1.2.4"
-voyager = "1.1.0-beta03"
+voyager = "2.2.21-1.10.3"
 composeImageLoader = "1.10.0"
-buildConfig = "5.6.8"
-kotlinx-coroutines = "1.10.2"
-kotlinx-serialization = "1.9.0"
-kotlinx-datetime = "0.7.1"
-koin = "4.1.1"
-ktor = "3.3.0"
-sqlDelight = "2.1.0"
-supabase = "3.2.4"
-lifecycle = "2.9.4"
-okio = "3.16.0"
-richeditor = "1.0.0-rc13"
+buildConfig = "6.1.2"
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"
+kotlinx-datetime = "0.9.1"
+koin = "4.2.2"
+ktor = "3.6.3"
+sqlDelight = "2.4.1"
+supabase = "4.0.0-alpha-2"
+lifecycle = "2.11.1"
+okio = "3.19.0"
+richeditor = "1.4.0"
 file-picker = "3.1.0"
-coil = "3.3.0"
-zoomable = "2.8.1"
+coil = "3.7.0"
+zoomable = "2.17.0"
 semver = "2.1.0"
-filekit = "0.11.0"
+filekit = "0.17.1"
 
 [libraries]
+
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
+windowsizeclass = { module = "org.jetbrains.compose.material3:material3-window-size-class", version.ref = "compose" }
 
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-activityCompose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
@@ -51,14 +57,14 @@ sqlDelight-driver-android = { module = "app.cash.sqldelight:android-driver", ver
 sqlDelight-driver-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqlDelight" }
 sqlDelight-driver-js = { module = "app.cash.sqldelight:web-worker-driver", version.ref = "sqlDelight" }
 sqlDelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqlDelight" }
-gotrue-kt = { module = "io.github.jan-tennert.supabase:auth-kt", version.ref = "supabase" }
-storage-kt = { module = "io.github.jan-tennert.supabase:storage-kt", version.ref = "supabase" }
-postgrest-kt = { module = "io.github.jan-tennert.supabase:postgrest-kt", version.ref = "supabase" }
-realtime-kt = { module = "io.github.jan-tennert.supabase:realtime-kt", version.ref = "supabase" }
-compose-auth = { module = "io.github.jan-tennert.supabase:compose-auth", version.ref = "supabase" }
-compose-auth-ui = { module = "io.github.jan-tennert.supabase:compose-auth-ui", version.ref = "supabase" }
-coil-integration = { module = "io.github.jan-tennert.supabase:coil3-integration", version.ref = "supabase" }
-imageloader-integration = { module = "io.github.jan-tennert.supabase:imageloader-integration", version.ref = "supabase" }
+gotrue-kt = { module = "io.supabase:auth-kt", version.ref = "supabase" }
+storage-kt = { module = "io.supabase:storage-kt", version.ref = "supabase" }
+postgrest-kt = { module = "io.supabase:postgrest-kt", version.ref = "supabase" }
+realtime-kt = { module = "io.supabase:realtime-kt", version.ref = "supabase" }
+compose-auth = { module = "io.supabase:compose-auth", version.ref = "supabase" }
+compose-auth-ui = { module = "io.supabase:compose-auth-ui", version.ref = "supabase" }
+coil-integration = { module = "io.supabase:coil3-integration", version.ref = "supabase" }
+imageloader-integration = { module = "io.supabase:imageloader-integration", version.ref = "supabase" }
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

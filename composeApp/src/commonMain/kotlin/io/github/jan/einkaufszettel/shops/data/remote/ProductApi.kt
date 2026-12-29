@@ -1,6 +1,6 @@
 package io.github.jan.einkaufszettel.shops.data.remote
 
-import io.github.jan.supabase.postgrest.Postgrest
+import io.supabase.postgrest.Postgrest
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable

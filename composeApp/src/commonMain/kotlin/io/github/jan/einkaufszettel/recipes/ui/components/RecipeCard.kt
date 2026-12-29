@@ -30,7 +30,7 @@ import einkaufszettel.GetAllRecipes
 import io.github.jan.einkaufszettel.Res
 import io.github.jan.einkaufszettel.app.ui.components.ContextMenuScope
 import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
-import io.github.jan.supabase.storage.publicStorageItem
+import io.supabase.storage.publicStorageItem
 
 expect object RecipeCardDefaults {
     val HEIGHT: Dp

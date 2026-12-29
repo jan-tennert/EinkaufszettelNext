@@ -5,7 +5,7 @@ import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.jan.einkaufszettel.Res
 import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
-import io.github.jan.supabase.exceptions.HttpRequestException
+import io.supabase.exceptions.HttpRequestException
 import kotlinx.coroutines.launch
 
 class ProfileCreateScreenModel(

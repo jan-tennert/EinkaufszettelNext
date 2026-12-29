@@ -10,9 +10,9 @@ import io.github.jan.einkaufszettel.root.data.local.image.LocalImageData
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageReader
 import io.github.jan.einkaufszettel.shops.data.local.ShopDataSource
 import io.github.jan.einkaufszettel.shops.data.remote.ShopApi
-import io.github.jan.supabase.exceptions.RestException
-import io.github.jan.supabase.auth.Auth
-import io.github.vinceglb.filekit.core.PlatformFile
+import io.supabase.exceptions.RestException
+import io.supabase.auth.Auth
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,14 +42,15 @@ class ShopCreateScreenModel(
 
     fun createShop() {
         screenModelScope.launch {
+            val currentImage = imageData.value ?: return@launch
             mutableState.value = AppState.Loading
             runCatching {
-                val iconPath = "${Clock.System.now().toEpochMilliseconds()}.${imageData.value!!.extension}"
-                shopApi.uploadIcon(iconPath, imageData.value!!.data)
+                val iconPath = "${Clock.System.now().toEpochMilliseconds()}.${currentImage.extension}"
+                shopApi.uploadIcon(iconPath, currentImage.data)
                 shopApi.createShop(
                     name = name.value,
                     iconUrl = shopApi.getIconUrl(iconPath),
-                    authorizedUsers = authorizedUsers,
+                    authorizedUsers = authorizedUsers.toList(),
                     ownerId = auth.currentUserOrNull()?.id ?: ""
                 )
             }.onSuccess {

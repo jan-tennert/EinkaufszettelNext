@@ -41,8 +41,8 @@ import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModel
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
 import io.github.jan.einkaufszettel.shops.ui.components.VerticalDivider
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 
 object CardsScreen : AppStateScreen<CardsScreenModel> {
 
@@ -78,7 +78,8 @@ object CardsScreen : AppStateScreen<CardsScreenModel> {
                         CardGrid(
                             screenModel = screenModel,
                             listState = listState,
-                            navigator = navigator
+                            navigator = navigator,
+                            modifier = Modifier.padding(it)
                         )
                     }
 
@@ -145,12 +146,13 @@ object CardsScreen : AppStateScreen<CardsScreenModel> {
     }
 
     @Composable
-    private fun CardGrid(screenModel: CardsScreenModel, listState: LazyGridState, navigator: Navigator) {
+    private fun CardGrid(screenModel: CardsScreenModel, listState: LazyGridState, navigator: Navigator, modifier: Modifier = Modifier) {
         val cards by screenModel.cards.collectAsStateWithLifecycle()
         val userId by screenModel.userIdFlow.collectAsStateWithLifecycle()
         LazyVerticalGrid(
             state = listState,
-            columns = GridCells.Adaptive(150.dp)
+            columns = GridCells.Adaptive(150.dp),
+            modifier = modifier
         ) {
             items(cards, { it.id }) { card ->
                 CardCard(
@@ -161,7 +163,11 @@ object CardsScreen : AppStateScreen<CardsScreenModel> {
                         if (CurrentPlatformTarget == PlatformTarget.ANDROID) {
                             navigator.parent!!.push(CardDetailScreen(card.id))
                         } else {
-                            navigator.replace(CardDetailScreen(card.id))
+                            if (navigator.lastItem is CardDetailScreen && (navigator.lastItem as CardDetailScreen).id == card.id) {
+                                navigator.replace(BlankScreen)
+                            } else {
+                                navigator.replace(CardDetailScreen(card.id))
+                            }
                         }
                     },
                     onEdit = {

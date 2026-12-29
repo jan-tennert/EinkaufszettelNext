@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import cafe.adriel.voyager.navigator.Navigator
 import io.github.jan.einkaufszettel.app.ui.BlankScreen
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

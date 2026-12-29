@@ -31,8 +31,8 @@ import io.github.jan.einkaufszettel.recipes.ui.create.RecipeCreateScreen
 import io.github.jan.einkaufszettel.recipes.ui.detail.RecipeDetailScreen
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
 import io.github.jan.einkaufszettel.shops.ui.components.VerticalDivider
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 
 object RecipeScreen : AppStateScreen<RecipeScreenModel> {
 

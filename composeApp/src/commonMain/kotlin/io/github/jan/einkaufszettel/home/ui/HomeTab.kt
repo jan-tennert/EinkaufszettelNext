@@ -22,9 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,6 +36,7 @@ import io.github.jan.einkaufszettel.Res
 import io.github.jan.einkaufszettel.app.ui.AppState
 import io.github.jan.einkaufszettel.app.ui.AppStateScreen
 import io.github.jan.einkaufszettel.app.ui.components.ProductCard
+import io.github.jan.einkaufszettel.calculateAppWindowSizeClass
 import io.github.jan.einkaufszettel.collectAsStateWithLifecycle
 import io.github.jan.einkaufszettel.getScreenModel
 
@@ -57,10 +56,9 @@ data object HomeTab: Tab, AppStateScreen<HomeScreenModel> {
         return getScreenModel<HomeScreenModel>()
     }
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     @Composable
     override fun Content(screenModel: HomeScreenModel, state: AppState) {
-        val windowSizeClass = calculateWindowSizeClass()
+        val windowSizeClass = calculateAppWindowSizeClass()
         val shopAndProducts by screenModel.shopAndProductFlow.collectAsStateWithLifecycle()
         when(windowSizeClass.widthSizeClass) {
             WindowWidthSizeClass.Compact, WindowWidthSizeClass.Medium -> CompactContent(shopAndProducts, screenModel)
@@ -79,11 +77,11 @@ data object HomeTab: Tab, AppStateScreen<HomeScreenModel> {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             shopAndProducts.forEach { (shop, products) ->
-                stickyHeader {
+                stickyHeader(key = "header_${shop.id}") {
                     ListHeader(
                         name = shop.name,
                         isPinned = shop.pinned,
-                        modifier = Modifier.clickable { screenModel.changeShopCollapse(shop.id, !shop.collapsed) }.animateItemPlacement(),
+                        modifier = Modifier.clickable { screenModel.changeShopCollapse(shop.id, !shop.collapsed) }.animateItem(),
                         onPin = { screenModel.changeShopPinned(shop.id, !shop.pinned) }
                     )
                 }
@@ -91,7 +89,7 @@ data object HomeTab: Tab, AppStateScreen<HomeScreenModel> {
                     items(products, { it.id }) {
                         ProductCard(
                             product = it,
-                            modifier = Modifier.fillMaxWidth().padding(8.dp).animateItemPlacement(),
+                            modifier = Modifier.fillMaxWidth().padding(8.dp).animateItem(),
                             onDoneChange = { done -> screenModel.changeDoneStatus(it.id, done) },
                             onDelete = { screenModel.deleteProduct(it.id) },
                             onEdit = { content -> screenModel.editContent(it.id, content) }
@@ -117,7 +115,12 @@ data object HomeTab: Tab, AppStateScreen<HomeScreenModel> {
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        ListHeader(shop.name, shop.pinned, onPin = { screenModel.changeShopPinned(shop.id, !shop.pinned) })
+                        ListHeader(
+                            name = shop.name,
+                            isPinned = shop.pinned,
+                            modifier = Modifier.clickable { screenModel.changeShopCollapse(shop.id, !shop.collapsed) },
+                            onPin = { screenModel.changeShopPinned(shop.id, !shop.pinned) }
+                        )
                         if(!shop.collapsed) {
                             products.forEach {
                                 ProductCard(

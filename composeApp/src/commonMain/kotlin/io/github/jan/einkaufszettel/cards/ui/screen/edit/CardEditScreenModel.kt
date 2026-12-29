@@ -7,7 +7,7 @@ import io.github.jan.einkaufszettel.cards.data.local.CardsDataSource
 import io.github.jan.einkaufszettel.cards.data.remote.CardsApi
 import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
-import io.github.jan.supabase.exceptions.RestException
+import io.supabase.exceptions.RestException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch

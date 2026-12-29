@@ -10,8 +10,9 @@ import io.github.jan.einkaufszettel.profile.data.local.ProfileDataSource
 import io.github.jan.einkaufszettel.profile.data.remote.ProfileApi
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageData
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageReader
-import io.github.jan.supabase.auth.Auth
-import io.github.vinceglb.filekit.core.PlatformFile
+import io.supabase.auth.Auth
+import io.supabase.exceptions.RestException
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,14 +43,12 @@ class CardsCreateScreenModel(
 
     fun createCard() {
         screenModelScope.launch {
+            val currentImage = imageData.value ?: return@launch
             mutableState.value = AppState.Loading
             runCatching {
-                val imagePath = imageData.let {
-                    val imagePath =
-                        "${Clock.System.now().toEpochMilliseconds()}.${imageData.value!!.extension}"
-                    cardsApi.uploadImage(imagePath, imageData.value!!.data)
-                    imagePath
-                }
+                val imagePath =
+                    "${Clock.System.now().toEpochMilliseconds()}.${currentImage.extension}"
+                cardsApi.uploadImage(imagePath, currentImage.data)
                 cardsApi.createCard(
                     imagePath,
                     description.value,
@@ -61,7 +60,10 @@ class CardsCreateScreenModel(
                 mutableState.value = State.CreateSuccess
             }.onFailure {
                 it.printStackTrace()
-                mutableState.value = AppState.NetworkError
+                when (it) {
+                    is RestException -> mutableState.value = AppState.Error(it.message ?: "")
+                    else -> mutableState.value = AppState.NetworkError
+                }
             }
         }
     }

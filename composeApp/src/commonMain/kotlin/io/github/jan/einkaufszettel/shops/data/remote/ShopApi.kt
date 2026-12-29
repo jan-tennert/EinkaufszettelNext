@@ -1,7 +1,7 @@
 package io.github.jan.einkaufszettel.shops.data.remote
 
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.storage.Storage
+import io.supabase.postgrest.Postgrest
+import io.supabase.storage.Storage
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient

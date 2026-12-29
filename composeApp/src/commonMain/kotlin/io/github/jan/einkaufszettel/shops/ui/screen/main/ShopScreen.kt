@@ -45,8 +45,8 @@ import io.github.jan.einkaufszettel.shops.ui.components.VerticalDivider
 import io.github.jan.einkaufszettel.shops.ui.screen.create.ShopCreateStateScreen
 import io.github.jan.einkaufszettel.shops.ui.screen.detail.ShopDetailStateScreen
 import io.github.jan.einkaufszettel.shops.ui.screen.edit.ShopEditStateScreen
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 
 object ShopScreen: Screen {
 
@@ -146,7 +146,7 @@ object ShopScreen: Screen {
             items(shops, { shop -> shop.id }) { shop ->
                 ShopCard(
                     shop = shop,
-                    modifier = Modifier.size(ShopCardDefaults.SIZE).padding(ShopCardDefaults.PADDING).animateItemPlacement(),
+                    modifier = Modifier.size(ShopCardDefaults.SIZE).padding(ShopCardDefaults.PADDING).animateItem(),
                     onClick = {
                         if (CurrentPlatformTarget == PlatformTarget.ANDROID) {
                             navigator.parent!!.push(ShopDetailStateScreen(shop.id))

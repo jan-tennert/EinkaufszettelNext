@@ -39,7 +39,7 @@ object ProfileCreateScreen: Screen {
 
         LaunchedEffect(screenState) {
             if(screenState is ProfileCreateScreenModel.State.Success) {
-                navigator.push(AppScreen)
+                navigator.replace(AppScreen)
             }
         }
 

@@ -1,23 +1,23 @@
 package io.github.jan.einkaufszettel.root.di
 
 import io.github.jan.einkaufszettel.BuildConfig
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.annotations.SupabaseExperimental
-import io.github.jan.supabase.coil.Coil3Integration
-import io.github.jan.supabase.coil.coil3
-import io.github.jan.supabase.compose.auth.ComposeAuth
-import io.github.jan.supabase.compose.auth.composeAuth
-import io.github.jan.supabase.compose.auth.googleNativeLogin
-import io.github.jan.supabase.createSupabaseClient
-import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.FlowType
-import io.github.jan.supabase.auth.auth
-import io.github.jan.supabase.logging.LogLevel
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.postgrest.postgrest
-import io.github.jan.supabase.serializer.KotlinXSerializer
-import io.github.jan.supabase.storage.Storage
-import io.github.jan.supabase.storage.storage
+import io.supabase.SupabaseClient
+import io.supabase.annotations.SupabaseExperimental
+import io.supabase.coil.Coil3Integration
+import io.supabase.coil.coil3
+import io.supabase.compose.auth.ComposeAuth
+import io.supabase.compose.auth.composeAuth
+import io.supabase.compose.auth.googleNativeLogin
+import io.supabase.createSupabaseClient
+import io.supabase.auth.Auth
+import io.supabase.auth.FlowType
+import io.supabase.auth.auth
+import io.supabase.logging.LogLevel
+import io.supabase.postgrest.Postgrest
+import io.supabase.postgrest.postgrest
+import io.supabase.serializer.KotlinXSerializer
+import io.supabase.storage.Storage
+import io.supabase.storage.storage
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -32,7 +32,6 @@ val supabaseModule = module {
         }
     }
     single<SupabaseClient> {
-        Coil3Integration.setLogLevel(LogLevel.INFO)
         createSupabaseClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY) {
             defaultSerializer = KotlinXSerializer(get())
             defaultLogLevel = LogLevel.DEBUG

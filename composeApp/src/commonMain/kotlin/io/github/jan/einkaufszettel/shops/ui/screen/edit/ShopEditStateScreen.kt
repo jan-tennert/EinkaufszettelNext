@@ -35,8 +35,8 @@ import io.github.jan.einkaufszettel.root.ui.component.LoadingCircle
 import io.github.jan.einkaufszettel.root.ui.dialog.LoadingDialog
 import io.github.jan.einkaufszettel.shops.ui.components.UserProfileList
 import io.github.jan.einkaufszettel.shops.ui.screen.main.ShopScreen
-import io.github.jan.supabase.CurrentPlatformTarget
-import io.github.jan.supabase.PlatformTarget
+import io.supabase.CurrentPlatformTarget
+import io.supabase.PlatformTarget
 import org.koin.core.parameter.parametersOf
 
 class ShopEditStateScreen(
@@ -70,7 +70,7 @@ class ShopEditStateScreen(
                     CircularProgressIndicator()
                 } else {
                     FloatingActionButton(
-                        onClick = { screenModel.updateShop(name, authorizedUsers) },
+                        onClick = { screenModel.updateShop(name, authorizedUsers.toList()) },
                     ) {
                         Icon(Icons.Filled.Done, null)
                     }
@@ -106,7 +106,7 @@ class ShopEditStateScreen(
                 ShopEditDialog {
                     screenModel.resetState()
                     if (CurrentPlatformTarget == PlatformTarget.ANDROID) {
-                        navigator.push(ShopScreen)
+                        navigator.pop()
                     } else {
                         navigator.replace(BlankScreen)
                     }

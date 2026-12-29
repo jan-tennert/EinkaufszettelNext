@@ -7,8 +7,8 @@ import io.github.jan.einkaufszettel.recipes.data.remote.RecipeApi
 import io.github.jan.einkaufszettel.recipes.ui.steps.RecipeModifyScreenModel
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageData
 import io.github.jan.einkaufszettel.root.data.local.image.LocalImageReader
-import io.github.jan.supabase.exceptions.RestException
-import io.github.jan.supabase.auth.Auth
+import io.supabase.exceptions.RestException
+import io.supabase.auth.Auth
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,11 +45,11 @@ class RecipeEditScreenModel(
                     recipeApi.uploadImage(imagePath, imageData.data)
                     imagePath
                 }
-                if(oldImagePath != null && imageData != null) {
-                    recipeApi.deleteImage(oldImagePath)
-                }
                 recipeApi.editRecipe(recipeId, name, imagePath, ingredients, steps)
             }.onSuccess {
+                if (oldImagePath != null && imageData != null) {
+                    runCatching { recipeApi.deleteImage(oldImagePath) }.onFailure { err -> err.printStackTrace() }
+                }
                 recipeDataSource.insertRecipe(it)
                 mutableState.value = State.Success(it.id)
             }.onFailure {

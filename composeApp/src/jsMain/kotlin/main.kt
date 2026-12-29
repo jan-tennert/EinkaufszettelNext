@@ -1,7 +1,8 @@
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.window.CanvasBasedWindow
+import androidx.compose.ui.window.ComposeViewport
 import io.github.jan.einkaufszettel.App
 import io.github.jan.einkaufszettel.root.di.installModules
+import kotlinx.browser.document
 import org.jetbrains.skiko.wasm.onWasmReady
 import org.koin.core.context.startKoin
 
@@ -11,7 +12,7 @@ fun main() {
         installModules()
     }
     onWasmReady {
-        CanvasBasedWindow("Einkaufszettel") {
+        ComposeViewport(document.body!!) {
             App()
         }
     }
