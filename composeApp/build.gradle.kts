@@ -119,13 +119,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    val localKeystore = rootProject.file("einkaufszettel.keystore")
+    val hasReleaseKeystore = isCI || localKeystore.exists()
     signingConfigs {
-       /* create("release") {
-            storeFile = if(isCI) keystoreFile else rootProject.file("einkaufszettel.keystore")
-            storePassword = localProperties.getProperty("SIGNING_STORE_PASSWORD") ?: System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = localProperties.getProperty("SIGNING_KEY_ALIAS") ?: System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = localProperties.getProperty("SIGNING_KEY_PASSWORD") ?: System.getenv("SIGNING_KEY_PASSWORD")
-        }*/
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = if (isCI) keystoreFile else localKeystore
+                storePassword = localProperties.getProperty("SIGNING_STORE_PASSWORD") ?: System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = localProperties.getProperty("SIGNING_KEY_ALIAS") ?: System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = localProperties.getProperty("SIGNING_KEY_PASSWORD") ?: System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
@@ -134,7 +138,7 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
         }
         named("debug") {
          //   signingConfig = signingConfigs.getByName("release")
